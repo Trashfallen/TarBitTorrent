@@ -1,53 +1,53 @@
 # TarBitTorrent
 
-Торрент-клиент для Windows: один exe на Go, свое окно (WebView2, без браузера), значок в трее, самообновление.
-Движок [anacrolix/torrent](https://github.com/anacrolix/torrent).
+[Русская версия](README.ru.md)
 
-## Что умеет
+BitTorrent client for Windows: a single Go exe, its own window, tray icon, self-update. No installation.
 
-- magnet-ссылки, хеши и файлы .torrent: кнопка «Добавить», перетаскивание в окно, Ctrl+V в любом месте, двойной клик по .torrent и magnet-ссылки из браузера;
-- окно добавления: папка, выбор файлов, запуск сразу или на паузе, загрузка по порядку (видео можно смотреть, не дожидаясь конца);
-- список раздач с фильтрами, поиском, сортировкой, выбором колонок (правый клик по заголовку) и контекстным меню;
-- подробности: общее с картой кусков, файлы с приоритетами, пиры с источником (трекер, DHT, PEX, LSD), трекеры со статусом, график скорости;
-- ограничение скорости и режим «черепаха», лимит рейтинга, очередь загрузок, перемещение файлов;
-- темная, светлая тема или как в Windows (заголовок окна тоже темнеет);
-- замер скорости интернета по кнопке: пинг, загрузка и отдача через серверы Ookla (сервер выбирается по пингу), история замеров; на время замера раздачи притормаживаются;
-- трей: открыть, пауза/продолжение всех, «черепаха», выход; крестик сворачивает в трей; уведомление о завершении;
-- автозапуск с Windows, ассоциация magnet и .torrent;
-- самообновление из релизов GitHub.
+## Features
 
-## Как находятся сиды и пиры
+- **Adding torrents.** Magnet links, info hashes and .torrent files: the "Add" button, drag and drop, Ctrl+V anywhere, double click on a .torrent, magnet links from the browser.
+- **Add dialog.** Folder, file selection, start now or paused, sequential download (watch a video before it finishes).
+- **Torrent list.** Filters, search, sorting, column picker (right click on the header), context menu.
+- **Details.** General info with a piece map, files with priorities, peers with their source (tracker, DHT, PEX, LSD), trackers with status, speed graph.
+- **Limits.** Speed limits and "turtle" mode, ratio limit, download queue, moving files.
+- **Speed test.** Ping, download and upload through Ookla servers (picked by ping), test history. Torrents slow down while the test runs.
+- **Tray.** Open, pause/resume all, "turtle", quit. Closing the window hides it to the tray; a notification when a download finishes.
+- **System.** Autostart with Windows, magnet and .torrent association, dark, light or system theme (the title bar follows it).
+- **Updates.** When a new version is out, an "Update" button appears: the app downloads it, replaces itself and restarts with the same torrents.
 
-- все каналы сразу: трекеры, DHT, PEX, поиск в локальной сети (LSD, BEP 14), входящие через UPnP/NAT-PMP, TCP и uTP;
-- трекеры опрашивает сама программа: видно состояние каждого (работает, ошибка, сиды и пиры в рое), и можно переобъявиться раньше интервала трекера;
-- в открытые раздачи подмешиваются живые публичные трекеры (список обновляется раз в 12 часов) и ретрекер провайдера `retracker.local`;
-- таблица узлов DHT и известные пиры каждой раздачи сохраняются между запусками: после перезапуска поиск идет сразу;
-- «охотник за пирами»: пока у раздачи меньше 8 пиров или минуту нет данных, она переобъявляется на всех трекерах и в локальной сети (15 с, 30 с, 1, 2, 5 мин) и досыпает свежие трекеры;
-- приватные раздачи: без публичных трекеров, без DHT и LSD;
-- шифрование соединений (помогает, если провайдер режет торренты) и опция «представляться как qBittorrent» для трекеров, которые пускают только известные клиенты.
+## How seeds and peers are found
 
-## Установка и обновление
+- All channels at once: trackers, DHT, PEX, local peer discovery (LSD, BEP 14), incoming connections through UPnP/NAT-PMP, TCP and uTP.
+- The app polls trackers itself: you see the state of each one (working, error, seeds and peers in the swarm) and can re-announce before the tracker interval.
+- Live public trackers are added to public torrents (the list refreshes every 12 hours), plus the ISP retracker `retracker.local`.
+- The DHT routing table and known peers of each torrent are saved between runs, so search starts right after a restart.
+- "Peer hunter": while a torrent has fewer than 8 peers or gets no data for a minute, it re-announces on all trackers and the local network (15 s, 30 s, 1, 2, 5 min) and adds fresh trackers.
+- Private torrents: no public trackers, no DHT, no LSD.
+- Connection encryption (helps when the ISP throttles torrents) and an option to identify as qBittorrent for trackers that allow only known clients.
 
-Скачать `TarBitTorrent.exe` из [релизов](https://github.com/Trashfallen/TarBitTorrent/releases/latest) и запустить, установка не нужна.
-Нужен Microsoft Edge WebView2 Runtime: он есть в Windows 11 и обычно в Windows 10.
-Когда выходит новая версия, в окне появляется кнопка «Обновить»: программа скачает ее, заменит себя и перезапустится с теми же раздачами.
+## Tech stack
 
-Данные программы (настройки, раздачи, журнал): `%APPDATA%\TarBitTorrent`.
+- **Go**, built with `CGO_ENABLED=0`.
+- [anacrolix/torrent](https://github.com/anacrolix/torrent) and [anacrolix/dht](https://github.com/anacrolix/dht) - the BitTorrent engine and DHT.
+- **WebView2** ([go-webview2](https://github.com/jchv/go-webview2)) - the window; the UI is HTML/JS served by the app.
+- [fyne.io/systray](https://github.com/fyne-io/systray) - the tray icon.
+- [speedtest-go](https://github.com/showwin/speedtest-go) - the speed test.
 
-## Разработка
+## Requirements
 
-Нужен Go (версия в `go.mod`). C-компилятор не нужен: сборка с `CGO_ENABLED=0`.
+- Windows 10 or 11, x64.
+- Microsoft Edge WebView2 Runtime (built into Windows 11, usually present on Windows 10).
 
-```bat
-build.cmd                 :: dist\TarBitTorrent.exe, значок и версия в ресурсах
+## Getting started
+
+Download `TarBitTorrent.exe` from [Releases](https://github.com/Trashfallen/TarBitTorrent/releases/latest) and run it. Settings, torrents and the log are kept in `%APPDATA%\TarBitTorrent`.
+
+## Building
+
+Requires Go (version in `go.mod`).
+
+```
+build.cmd        # dist\TarBitTorrent.exe
 go test ./...
 ```
-
-Для отладки с отдельной папкой данных: `set TARBIT_HOME=C:\temp\tbt` перед запуском.
-Без `-X main.appVersion` программа считает себя версией `dev`: автозапуск, ассоциации и самообновление выключены.
-
-## Выпуск версии
-
-1. Поднять версию в файле `VERSION`, закоммитить.
-2. `git tag v0.1.1` и `git push origin main v0.1.1`.
-3. GitHub Actions проверит, что тег совпадает с `VERSION`, прогонит тесты, соберет exe и создаст релиз с файлом `TarBitTorrent.exe`. Установленные копии увидят его сами.
