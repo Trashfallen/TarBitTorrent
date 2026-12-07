@@ -62,6 +62,9 @@ type Config struct {
 	data map[string]any
 }
 
+// границы соединений на раздачу (max_connections)
+const minConns, maxConns = 10, 2000
+
 func loadConfig(path string) *Config {
 	c := &Config{path: path, data: map[string]any{}}
 	for k, v := range configDefaults {
@@ -175,6 +178,11 @@ func coerce(key string, v any) (any, bool) {
 		}
 		if key == "listen_port" && (f < 1024 || f > 65535) {
 			return nil, false
+		}
+		if key == "max_connections" {
+			// движок резервирует таблицу на 2x лимит сразу при добавлении раздачи:
+			// опечатка вроде 999910000 съела бы всю память при старте
+			f = min(max(f, minConns), maxConns)
 		}
 		if key != "seed_ratio_limit" {
 			f = float64(int64(f))

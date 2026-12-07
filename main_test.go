@@ -140,3 +140,26 @@ func TestParsePeerFlags(t *testing.T) {
 		t.Fatalf("got %v", got)
 	}
 }
+
+func TestMaxConnectionsClamped(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "settings.json")
+	if err := os.WriteFile(path, []byte(`{"max_connections": 999910000, "dl_limit": 5}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	c := loadConfig(path)
+	if got := c.Int("max_connections"); got != maxConns {
+		t.Fatalf("сохраненный лимит не ограничен: %d", got)
+	}
+	if c.Int("dl_limit") != 5 {
+		t.Fatal("соседняя настройка потерялась")
+	}
+	c.Update(map[string]any{"max_connections": 3.0})
+	if got := c.Int("max_connections"); got != minConns {
+		t.Fatalf("нижняя граница: %d", got)
+	}
+	c.Update(map[string]any{"max_connections": 300.0})
+	if got := c.Int("max_connections"); got != 300 {
+		t.Fatalf("обычное значение: %d", got)
+	}
+}
